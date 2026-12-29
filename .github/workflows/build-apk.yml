@@ -29,20 +29,30 @@ jobs:
       - name: Prepare www folder
         run: |
           mkdir -p www
-          cp betvalue_pro_v17_26_joueurs_live-v4-final-4paris.html www/index.html
+          if [ -f "betvalue_pro_v17_26_joueurs_live-v4-final-4paris.html" ]; then
+            cp betvalue_pro_v17_26_joueurs_live-v4-final-4paris.html www/index.html
+          elif [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            echo "Fichier HTML introuvable à la racine du dépôt"
+            ls -la
+            exit 1
+          fi
 
       - name: Install Capacitor & sync Android
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "BetValue Pro" "fr.atelier.betvaluepro" --web-dir www
           npx cap add android
           npx cap sync android
 
       - name: Decode release keystore
-        if: env.KEYSTORE_BASE64 != ''
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
+          mkdir -p android/app
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
 
       - name: Build signed APK (or debug if no secret)
