@@ -1,1 +1,9 @@
+{
+  "appId": "fr.atelier.betvaluepro",
+  "appName": "BetValue Pro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
 
